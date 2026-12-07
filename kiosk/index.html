@@ -1,0 +1,35 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RUMC · Gate Kiosk</title>
+  <style>
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F7F4EE;color:#141B24;font-family:system-ui,sans-serif;text-align:center;padding:24px}
+    .box{max-width:360px;background:#FCFBF8;border:1px solid #D8D1C5;border-top:4px solid #8B1E2D;padding:24px;border-radius:3px}
+    h1{font-size:18px;margin:0 0 8px} p{font-size:13px;color:#6B655B;margin:0}
+    a{color:#8B1E2D;font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Connecting to RUMC Gate Kiosk...</h1>
+    <p id="msg">Fetching active live server address...</p>
+  </div>
+  <script>
+    (async () => {
+      try {
+        const res = await fetch('https://raw.githubusercontent.com/MeshkatSaiam/rumc-live/main/live.json?t=' + Date.now(), { cache: 'no-store' });
+        const data = await res.json();
+        const base = (data.url || '').replace(/\/+$/, '');
+        if (!base) throw new Error('No live URL configured');
+        const dest = base + '/kiosk' + window.location.search + window.location.hash;
+        document.getElementById('msg').innerHTML = 'Redirecting to <a href="' + dest + '">' + dest + '</a>';
+        window.location.replace(dest);
+      } catch (e) {
+        document.getElementById('msg').textContent = 'Could not locate active server. Make sure Start-RUMC-Attendance.bat is running.';
+      }
+    })();
+  </script>
+</body>
+</html>
