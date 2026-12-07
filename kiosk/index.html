@@ -19,8 +19,18 @@
   <script>
     (async () => {
       try {
-        const res = await fetch('https://raw.githubusercontent.com/MeshkatSaiam/rumc-live/main/live.json?t=' + Date.now(), { cache: 'no-store' });
-        const data = await res.json();
+        let data;
+        try {
+          const apiRes = await fetch('https://api.github.com/repos/MeshkatSaiam/rumc-live/contents/live.json?t=' + Date.now(), { cache: 'no-store' });
+          if (apiRes.ok) {
+            const meta = await apiRes.json();
+            data = JSON.parse(atob((meta.content || '').replace(/\s/g, '')));
+          }
+        } catch {}
+        if (!data || !data.url) {
+          const res = await fetch('https://raw.githubusercontent.com/MeshkatSaiam/rumc-live/main/live.json?t=' + Date.now(), { cache: 'no-store' });
+          data = await res.json();
+        }
         const base = (data.url || '').replace(/\/+$/, '');
         if (!base) throw new Error('No live URL configured');
         const dest = base + '/kiosk' + window.location.search + window.location.hash;
